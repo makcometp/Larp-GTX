@@ -46,8 +46,8 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 use larp_shader::emit::sites::{RTAS_VIEWS, SLOT_RT_COUNTS, SLOT_RTAS, USER_RTAS, is_rtas_slot};
 use larp_shader::emit::{
-    HostShader, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_SHIFTS, SLOT_STRIDES, SLOT_TABLES, StaticSampler, USER_DATA_SPACE,
-    USER_GROUP_BASE, UserData,
+    HostShader, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_FAULTS, SLOT_MEMORY, SLOT_SHIFTS, SLOT_STRIDES, SLOT_TABLES,
+    StaticSampler, USER_DATA_SPACE, USER_GROUP_BASE, USER_MEMORY_BASE, UserData,
 };
 use larp_shader::{Container, DxilProgram, FourCC, HwStage, NativeProgram, ResourceType, RootType, ShaderKind};
 
@@ -960,15 +960,18 @@ fn with_views(host: &HostShader, views: &[View]) -> Result<HostShader, String> {
 }
 
 /// Drops ray-tracing root bindings (structure SRVs, structure user-data dwords,
-/// triangle position UAVs, and site counter UAV) for `no-rt` shader variants.
+/// triangle position UAVs, site counter UAV, and address-emulated memory bindings)
+/// for `no-rt` shader variants.
 fn strip_rt_bindings(host: &mut HostShader) {
     host.user_data.retain(|u| match u.root {
-        RootType::Other(k) => !(USER_RTAS..USER_RTAS + u32::from(RTAS_VIEWS)).contains(&k),
+        RootType::Other(k) => {
+            k != USER_MEMORY_BASE && !(USER_RTAS..USER_RTAS + u32::from(RTAS_VIEWS)).contains(&k)
+        }
         _ => true,
     });
-    host.root_srvs.retain(|&s| !is_rtas_slot(s));
+    host.root_srvs.retain(|&s| !is_rtas_slot(s) && s != SLOT_MEMORY);
     host.root_uavs
-        .retain(|&s| !crate::rt::is_positions_slot(s) && s != SLOT_RT_COUNTS);
+        .retain(|&s| !crate::rt::is_positions_slot(s) && s != SLOT_RT_COUNTS && s != SLOT_FAULTS);
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1446,12 +1449,19 @@ mod tests {
                 UserData { index: 1, slot: 1, root: RootType::Other(super::USER_RTAS), dword: 8 },
                 UserData { index: 2, slot: 1, root: RootType::Other(super::USER_RTAS + 2), dword: 32 },
                 UserData { index: 3, slot: 0, root: RootType::Other(super::USER_GROUP_BASE), dword: 0 },
+                UserData { index: 4, slot: 0, root: RootType::Other(super::USER_MEMORY_BASE), dword: 0 },
             ],
             samplers: Vec::new(),
             static_samplers: Vec::new(),
             root_cbvs: vec![2],
-            root_srvs: vec![super::SLOT_TABLES, super::SLOT_RTAS, super::SLOT_RTAS + 1],
-            root_uavs: vec![3, crate::rt::SLOT_INSTANCES, crate::rt::SLOT_POOL, super::SLOT_RT_COUNTS],
+            root_srvs: vec![super::SLOT_TABLES, super::SLOT_RTAS, super::SLOT_RTAS + 1, super::SLOT_MEMORY],
+            root_uavs: vec![
+                3,
+                crate::rt::SLOT_INSTANCES,
+                crate::rt::SLOT_POOL,
+                super::SLOT_RT_COUNTS,
+                super::SLOT_FAULTS,
+            ],
             root_indexed_views: Vec::new(),
             half_views: Vec::new(),
             half_accesses: 0,
