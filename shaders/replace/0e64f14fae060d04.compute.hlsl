@@ -23,7 +23,6 @@
 // the title's area, which is not traced.
 // The walk's scratch registers that reach code after X keep their root-skip values (at the walk).
 #include "view_heap_layout.hlsli"
-#include "no_rt_stub.hlsli"
 
 static uint _4225;
 static bool _20866;
@@ -56,6 +55,7 @@ struct SPIRV_Cross_Input
 groupshared uint _91[640];
 
 #include "trace_shadow_rays.hlsli"
+#include "no_rt_stub.hlsli"
 
 uint spvPackHalf2x16(float2 value)
 {

@@ -120,7 +120,6 @@ struct ShadowRaysHit
 
 // The candidate body (07c9 C 0x2450, J 0x4224): 0xFFFFFFFF commits the candidate, 0 rejects it. `kind` is the
 // hit kind the walk holds at its entry and `bound` the t the matched path compares with (below).
-#ifndef LARP_NO_RT
 uint shadow_rays_body_at(ShadowRaysCandidate c, ShadowRaysPass p, SamplerState s0, uint kind, float bound)
 {
     uint _10174 = c.contribution; // instance +52 (0x2484)
@@ -566,7 +565,6 @@ uint shadow_rays_body(ShadowRaysCandidate c, ShadowRaysPass p, SamplerState s0)
 {
     return shadow_rays_body_at(c, p, s0, 0u, 0.0f);
 }
-#endif
 
 // No hit: what X reads after a walk that commits nothing (t is t max, I, J and the pointers 0), and a count of
 // 0 below the cap.
@@ -639,9 +637,9 @@ ShadowRaysHit shadow_rays_trace_at(RaytracingAccelerationStructure scene, float3
     {
         return h;
     }
-    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> q;
+    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> q;
     RayDesc ray = { origin, t0, direction, tmax };
-    q.TraceRayInline(scene, RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, 0xD5u, ray);
+    q.TraceRayInline(scene, RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 0xD5u, ray);
     while (q.Proceed())
     {
         // The stop (above): a capped lane leaves with nothing committed.

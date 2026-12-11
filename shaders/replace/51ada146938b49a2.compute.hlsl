@@ -65,8 +65,8 @@
 // The committed pointer only: `v_and_b32 4, vP` and `!= 0` into 0 none / 1 triangle / 2 other, tested against 0
 // (site 1's also `v_cmpx_eq_u32 0, v14` at 0x121c). No instance, t, barycentric or field read.
 
-#include "view_heap_layout.hlsli"
 #include "no_rt_stub.hlsli"
+#include "view_heap_layout.hlsli"
 
 static uint _1431;
 
@@ -105,17 +105,17 @@ struct SPIRV_Cross_Input
 };
 
 #ifndef LARP_NO_RT
-static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> _1212;
+static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> _1212;
 #else
 static LarpNoRtQuery _1212 = { 0u };
 #endif
 #ifndef LARP_NO_RT
-static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> _1260;
+static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> _1260;
 #else
 static LarpNoRtQuery _1260 = { 0u };
 #endif
 #ifndef LARP_NO_RT
-static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> _1363;
+static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> _1363;
 #else
 static LarpNoRtQuery _1363 = { 0u };
 #endif
@@ -449,7 +449,7 @@ void comp_main()
                     {
                         RayDesc _6ident = {float3(_872, _875, _876), _1144, float3(_1173, _1174, _1175), _1145};
                         // One of sites 2, 3 (not told apart: the same structure view 1, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, mask 0x40).
-                        _1363.TraceRayInline(_40, 21u, 64u, _6ident);
+                        _1363.TraceRayInline(_40, 21u | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 64u, _6ident);
                         bool _1366;
                         do
                         {
@@ -502,7 +502,7 @@ void comp_main()
                         {
                             RayDesc _7ident = {float3(_872, _875, _876), _1144, float3(_1173, _1174, _1175), _1145};
                             // Site 1 (console entry 0x6c0): structure view 0, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH, mask 0x80.
-                            _1212.TraceRayInline(_39, 5u, 128u, _7ident);
+                            _1212.TraceRayInline(_39, 5u | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 128u, _7ident);
                             bool _1217;
                             do
                             {
@@ -552,7 +552,7 @@ void comp_main()
                             {
                                 RayDesc _8ident = {float3(_872, _875, _876), _1144, float3(_1173, _1174, _1175), _1145};
                                 // One of sites 2, 3 (not told apart: the same structure view 1, flags RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES, mask 0x40).
-                                _1260.TraceRayInline(_40, 21u, 64u, _8ident);
+                                _1260.TraceRayInline(_40, 21u | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 64u, _8ident);
                                 bool _1264;
                                 do
                                 {
