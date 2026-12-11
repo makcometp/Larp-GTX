@@ -118,8 +118,8 @@
 //   dword at +12 of the buffer that descriptor names (0x1794, no per-lane address; 0x17A0-0x17B4), are
 //   the same in every lane once that descriptor is.
 
-#include "no_rt_stub.hlsli"
 #include "view_heap_layout.hlsli"
+#include "no_rt_stub.hlsli"
 
 static uint _31330;
 
@@ -162,7 +162,9 @@ RWByteAddressBuffer rt_instances1 : register(u249, space1);
 // The counters: from byte RT_COUNTS_AT, block b (0 site 1, 1 sites 2 and 5, 2 site 3, 3 sites 4
 // and 6) at dword 3b lanes at its position test, 3b + 1 lanes with positions, 3b + 2 normals of
 // length 0; dword 12 lanes at the facing test, 13 lanes passing it.
+RWByteAddressBuffer rt_counts : register(u252, space1);
 #define RT_NONE 4294967295u
+#define RT_COUNTS_AT 34000u
 // The pool address of triangle `primitive` of geometry `geometry` in the copy at `copy`, or
 // RT_NONE (no copy, or no such triangle in it).
 uint rt_triangle(uint copy, uint geometry, uint primitive)
@@ -177,9 +179,6 @@ uint rt_triangle(uint copy, uint geometry, uint primitive)
         return RT_NONE;
     return copy + 4u * (geometries + 2u) + 36u * (first.x + primitive);
 }
-#ifdef LARP_RT_COUNTS
-RWByteAddressBuffer rt_counts : register(u252, space1);
-#define RT_COUNTS_AT 34000u
 // Adds the active lanes where `lanes` holds to counter `i`, once a wave.
 void rt_count(uint i, bool lanes)
 {
@@ -191,15 +190,13 @@ void rt_count(uint i, bool lanes)
     }
 }
 #else
-#define rt_count(i, lanes)
-#endif
-#else
 #define RT_NONE 4294967295u
+#define RT_COUNTS_AT 34000u
 static LarpNoRtBuffer rt_pool = { 0u };
 static LarpNoRtBuffer rt_instances0 = { 0u };
 static LarpNoRtBuffer rt_instances1 = { 0u };
 uint rt_triangle(uint copy, uint geometry, uint primitive) { return RT_NONE; }
-#define rt_count(i, lanes)
+void rt_count(uint i, bool lanes) {}
 #endif
 
 Buffer<float4> heap_buf(uint i) { Buffer<float4> r = ResourceDescriptorHeap[i]; return r; }
@@ -1071,11 +1068,11 @@ void comp_main()
                                             {
                                                 RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                 LarpNoRtQuery rq = { 0u };
 #endif
-                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                 while (rq.Proceed())
                                                 {
                                                     // The title's stop (console 0xD44-0xD6C): a pass a candidate; at the cap (cb +0x1AC, _1013 <= the
@@ -2970,11 +2967,11 @@ void comp_main()
                                                 {
                                                     RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                    RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                    RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                     LarpNoRtQuery rq = { 0u };
 #endif
-                                                    rq.TraceRayInline(scene1, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                    rq.TraceRayInline(scene1, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                     while (rq.Proceed())
                                                     {
                                                         // The title's stop (console 0x2530-0x2538, 0x26F4): a pass a candidate; the query goes on while the cap
@@ -3838,11 +3835,11 @@ void comp_main()
                                                             {
                                                                 RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                                 LarpNoRtQuery rq = { 0u };
 #endif
-                                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                                 while (rq.Proceed())
                                                                 {
                                                                     // The title's stop (console 0x62A8-0x62B0, 0x646C): a pass a candidate; the query goes on while the cap
@@ -5779,11 +5776,11 @@ void comp_main()
                                             {
                                                 RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                 LarpNoRtQuery rq = { 0u };
 #endif
-                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                 while (rq.Proceed())
                                                 {
                                                     // The title's stop (console 0x39D4-0x39FC): a pass a candidate; at the cap (cb +0x1AC, _1013 <= the
@@ -7642,11 +7639,11 @@ void comp_main()
                                                 {
                                                     RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                    RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                    RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                     LarpNoRtQuery rq = { 0u };
 #endif
-                                                    rq.TraceRayInline(scene1, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                    rq.TraceRayInline(scene1, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                     while (rq.Proceed())
                                                     {
                                                         // The title's stop (console 0x50C8-0x50D0, 0x528C): a pass a candidate; the query goes on while the cap
@@ -8441,11 +8438,11 @@ void comp_main()
                                                             {
                                                                 RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                                RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> rq;
 #else
                                                                 LarpNoRtQuery rq = { 0u };
 #endif
-                                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, _742, rq_ray);
+                                                                rq.TraceRayInline(scene0, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, _742, rq_ray);
                                                                 while (rq.Proceed())
                                                                 {
                                                                     // The title's stop (console 0x79D8-0x79E0, 0x7B9C): a pass a candidate; the query goes on while the cap
@@ -11325,11 +11322,11 @@ void comp_main()
                                                 {
                                                     RayDesc rq_ray = { rq_o, 0.0f, rq_d, rq_tmax };
 #ifndef LARP_NO_RT
-                                                    RayQuery<RAY_FLAG_FORCE_NON_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> rq;
+                                                    RayQuery<RAY_FLAG_FORCE_NON_OPAQUE> rq;
 #else
                                                     LarpNoRtQuery rq = { 0u };
 #endif
-                                                    rq.TraceRayInline(scene2, RAY_FLAG_FORCE_NON_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 255u, rq_ray);
+                                                    rq.TraceRayInline(scene2, RAY_FLAG_FORCE_NON_OPAQUE, 255u, rq_ray);
                                                     while (rq.Proceed())
                                                     {
                                                         // The title's stop (console 0xA4F4-0xA51C): a pass a candidate; at the cap (cb +0x1AC, _1013 <= the
@@ -11779,8 +11776,17 @@ void comp_main()
                                 precise float _29053 = 2047.0f * _29052;
                                 float _29058 = asfloat(_24476);
                                 precise float _29059 = 2047.0f * _29058;
+                                uint _29067 = _24994 & 2147483647u;
+                                uint _29068 = _29067 - 939524096u;
+                                uint _29074 = ((_29068 + 4095u) + ((_29068 >> 13u) & 1u)) >> 13u;
+                                uint _29080 = _29067 >> 23u;
+                                uint _29081 = 126u - _29080;
+                                uint _29084 = (_29081 > 31u) ? 31u : _29081;
+                                uint _29089 = (_29080 == 0u) ? 0u : ((_29067 & 8388607u) | 8388608u);
+                                uint _29090 = _29089 >> _29084;
+                                uint _29091 = _29084 - 1u;
                                 uint _29143 = 1023u & _24473;
-                                uint _29158 = (((uint((_29058 == 0.0f) ? 0.0f : _29059) << 16u) | (_24471 << 27u)) | ((0u != _28981) ? 32768u : 0u)) | (32767u & ((_28978 & 4294901760u) | (uint(asuint16(float16_t(asfloat(_24994)))) & 65535u)));
+                                uint _29158 = (((uint((_29058 == 0.0f) ? 0.0f : _29059) << 16u) | (_24471 << 27u)) | ((0u != _28981) ? 32768u : 0u)) | (32767u & ((_28978 & 4294901760u) | ((((_29067 > 2139095040u) ? (((_29067 >> 13u) & 1023u) | 32256u) : ((_29067 < 947912704u) ? (_29090 + (((_29089 >> _29091) & 1u) & (uint((_29089 & ((1u << _29091) - 1u)) != 0u) | (_29090 & 1u)))) : ((_29067 == 2139095040u) ? 31744u : ((_29074 >= 31744u) ? 31744u : _29074)))) | ((_24994 >> 16u) & 32768u)) & 65535u)));
                                 h_rwbuf_171_512[min(_29048, 134217727u)] = asfloat(_29158).xxxx;
                                 h_rwbuf_171_512[min((1u + _29048), 134217727u)] = asfloat(((130048u & (_24483 << 10u)) | (_24475 << 17u)) | _29143).xxxx;
                                 h_rwbuf_171_512[min((2u + _29048), 134217727u)] = asfloat(((((((0u != _24481) ? 2147483648u : 0u) | ((0u != _24478) ? 1073741824u : 0u)) | uint((_29052 == 0.0f) ? 0.0f : _29053)) | (268433408u & (_24479 << 11u))) | ((0u != _24477) ? 536870912u : 0u)) | ((0u != _28977) ? 268435456u : 0u)).xxxx;

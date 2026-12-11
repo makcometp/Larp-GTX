@@ -80,7 +80,7 @@ RaytracingAccelerationStructure _scene0 : register(t248, space1);
 static const uint _scene0 = 0u;
 #endif
 #ifndef LARP_NO_RT
-static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> _q1;
+static RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH | RAY_FLAG_CULL_BACK_FACING_TRIANGLES> _q1;
 #else
 static LarpNoRtQuery _q1 = { 0u };
 #endif
@@ -1683,7 +1683,7 @@ void comp_main()
             RayDesc _ray1 = {float3(asfloat(_3107), asfloat(_3103), asfloat(_3099)), 0.0f, float3(asfloat(_2906), asfloat(_2907), asfloat(_2919)), asfloat(_3684)};
             if (_2162 && ray_valid(_ray1))
             {
-                _q1.TraceRayInline(_scene0, 21u | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 192u, _ray1);
+                _q1.TraceRayInline(_scene0, 21u, 192u, _ray1);
                 while (_q1.Proceed())
                 {
                 }

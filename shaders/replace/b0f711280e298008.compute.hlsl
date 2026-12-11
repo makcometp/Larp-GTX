@@ -75,8 +75,8 @@
 // Not established: the meaning of v33 (which lanes cull non-opaque triangles) and of the light-record tests before
 // site 3; how often the console's cap is reached for these rays.
 
-#include "no_rt_stub.hlsli"
 #include "view_heap_layout.hlsli"
+#include "no_rt_stub.hlsli"
 
 static uint _743;
 static bool _16628;

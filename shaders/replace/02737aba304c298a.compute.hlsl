@@ -353,11 +353,11 @@ void comp_main()
             {
                 RayDesc site1_ray = {site1_origin, _687, site1_direction, site1_tmax};
 #ifndef LARP_NO_RT
-                RayQuery<RAY_FLAG_CULL_NON_OPAQUE | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES> site1_q;
+                RayQuery<RAY_FLAG_CULL_NON_OPAQUE> site1_q;
 #else
                 LarpNoRtQuery site1_q = { 0u };
 #endif
-                site1_q.TraceRayInline(scene0, 128u | RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES, 213u, site1_ray);
+                site1_q.TraceRayInline(scene0, 128u, 213u, site1_ray);
                 while (site1_q.Proceed())
                 {
                 }

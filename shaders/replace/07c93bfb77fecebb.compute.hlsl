@@ -21,6 +21,7 @@
 // walk counts the wave's passes) and a heap slot past
 // the title's area, which is not traced.
 #include "view_heap_layout.hlsli"
+#include "no_rt_stub.hlsli"
 
 static uint _15973;
 
@@ -48,7 +49,6 @@ struct SPIRV_Cross_Input
 groupshared uint _79[1155];
 
 #include "trace_shadow_rays.hlsli"
-#include "no_rt_stub.hlsli"
 
 uint spvPackHalf2x16(float2 value)
 {
